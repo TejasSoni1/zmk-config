@@ -36,8 +36,9 @@ never triggers one.
 **Locks:** the bottom-right key locks NAV (or NUM while holding Tab). The left outer
 thumb unlocks.
 
-**Cheatsheet:** hold Esc (250 ms) to show the cheatsheet overlay on Windows; it sends
-F24 while held. A quick tap is still Esc.
+**Cheatsheet:** hold Esc (250 ms) to show the [cheatsheet overlay](#cheatsheet-windows) on
+Windows; it holds F24 (Base), F23 (Nav), F22 (Sym), F21 (Num) or F20 (Fun) while held. A
+quick tap is still Esc.
 
 ## Screens
 
@@ -65,3 +66,48 @@ Bluetooth profile (0, 1, 2). On a Mac, Cmd is the Gui thumb.
 Edit `config/corne.keymap`. The sync helper (`tools/keymap_sync.pyw`) pops up
 after you save and offers: save to this branch, save as an experiment branch, or merge
 into main. First-time setup: `powershell -ExecutionPolicy Bypass -File tools\setup.ps1`.
+
+## Cheatsheet (Windows)
+
+Hold Esc and an overlay appears on the monitor you're working on; let go and it's gone.
+It never takes focus, so you're left exactly where you were.
+
+- **Top:** the keymap picture, with the layer you're on shown large and the others small.
+  It's read fresh from `keymap-drawer/corne.svg` each time, so it follows every pull.
+- **Bottom:** keyboard shortcuts for the app in front, from the lists PowerToys' Shortcut
+  Guide ships (VS Code, Office, browsers, Terminal, Explorer and ~40 more). Apps without a
+  list get the Windows-wide shortcuts.
+
+`tools/cheatsheet.pyw` runs in the background from a Startup shortcut (`setup.ps1` creates
+it, plus a Python venv in `%LOCALAPPDATA%\corne-cheatsheet\venv`). Try it without the
+keyboard: `%LOCALAPPDATA%\corne-cheatsheet\venv\Scripts\pythonw.exe tools\cheatsheet.pyw --test Nav --exe code.exe`.
+Log: `%LOCALAPPDATA%\corne-cheatsheet\cheatsheet.log`.
+
+**Adding shortcuts for an app:** drop a YAML file named like `Me.MyApp.en-US.yml` into
+`%LOCALAPPDATA%\Microsoft\WinGet\KeyboardShortcuts` (where PowerToys keeps its lists; use
+your own file name so PowerToys updates don't overwrite it), or into
+`%LOCALAPPDATA%\corne-cheatsheet\shortcuts` (only the overlay reads it, and it wins over
+the others). `WindowFilter` is the program's exe name (`;` separates several). Each
+`Shortcut` entry is one key combo; list two for a chord such as Ctrl+K, Ctrl+S.
+
+```yaml
+PackageName: Me.Zen
+Name: Zen Browser
+WindowFilter: "zen.exe"
+Shortcuts:
+  - SectionName: Tabs
+    Properties:
+      - Name: New tab
+        Shortcut:
+          - Ctrl: true
+            Keys: [T]
+      - Name: Toggle sidebar
+        Recommended: true        # shown in bold
+        Shortcut:
+          - Ctrl: true
+            Alt: true
+            Keys: [S]
+```
+
+Modifiers are `Win`, `Ctrl`, `Alt`, `Shift` (true/false). Keys are letters, `F5`, or names
+like `<Left>`, `<Enter>`, `<Space>`, `Comma`, `PageDown`.

@@ -38,6 +38,7 @@ LAYER_KEYS = {0x87: "Base", 0x86: "Nav", 0x85: "Sym", 0x84: "Num", 0x83: "Fun"} 
 LAYER_ORDER = ["Base", "Nav", "Sym", "Num", "Fun"]
 SUPPRESS_TRIGGER_KEYS = True  # keep F20-F24 away from apps (terminals print junk for them)
 MAX_SHOW_S = 90  # safety net if a key-up ever gets lost (e.g. lock screen while held)
+OPACITY = 0.96# whole-window alpha (0..1); 1 = solid
 
 LOCALAPPDATA = os.environ.get("LOCALAPPDATA", "")
 PROGRAMFILES = os.environ.get("ProgramFiles", r"C:\Program Files")
@@ -71,6 +72,7 @@ user32.SetWindowLongPtrW.argtypes = [wt.HWND, ctypes.c_int, ctypes.c_ssize_t]
 user32.SetWindowLongPtrW.restype = ctypes.c_ssize_t
 user32.IsWindowVisible.argtypes = [wt.HWND]
 user32.SetForegroundWindow.argtypes = [wt.HWND]
+user32.SetLayeredWindowAttributes.argtypes = [wt.HWND, wt.DWORD, ctypes.c_ubyte, wt.DWORD]
 user32.FindWindowW.argtypes = [wt.LPCWSTR, wt.LPCWSTR]
 user32.FindWindowW.restype = wt.HWND
 kernel32.OpenProcess.argtypes = [wt.DWORD, wt.BOOL, wt.DWORD]
@@ -92,6 +94,7 @@ user32.GetMonitorInfoW.argtypes = [wt.HMONITOR, ctypes.POINTER(MONITORINFO)]
 
 GWL_EXSTYLE = -20
 WS_EX_TOOLWINDOW, WS_EX_APPWINDOW, WS_EX_NOACTIVATE, WS_EX_TOPMOST = 0x80, 0x40000, 0x08000000, 0x8
+WS_EX_LAYERED, WS_EX_TRANSPARENT, LWA_ALPHA = 0x80000, 0x20, 0x2
 SWP_NOSIZE, SWP_NOMOVE, SWP_NOZORDER, SWP_NOACTIVATE = 0x1, 0x2, 0x4, 0x10
 SWP_FRAMECHANGED, SWP_SHOWWINDOW, SWP_HIDEWINDOW = 0x20, 0x40, 0x80
 HWND_TOPMOST = wt.HWND(-1)
@@ -292,9 +295,11 @@ def parse_manifest(data, source):
             rows.append({"name": str(p["Name"]), "desc": str(p.get("Description") or ""),
                          "keys": seq, "rec": p.get("Recommended") is True})
         if rows:
-            sections.append({"name": str(sec.get("SectionName") or "General"), "rows": rows})
+            title = re.sub(r"^<[^>]*>\s*", "", str(sec.get("SectionName") or "")) or "General"  # "<TASKBAR1-9>Taskbar"
+            sections.append({"name": title, "rows": rows})
     package = str(data.get("PackageName") or os.path.basename(source).split(".en-")[0])
-    return {"package": package, "name": str(data.get("Name") or package), "filters": filters,
+    name = data.get("Name") or {"+WindowsNT.Shell": "Windows"}.get(package) or package.lstrip("+").split(".")[-1]
+    return {"package": package, "name": str(name), "filters": filters,
             "sections": sections, "source": source}
 
 
@@ -358,7 +363,7 @@ class Shortcuts:
         shell = [m for m in manifests if "*" in m["filters"]]
         shell.sort(key=lambda m: m["package"] != "+WindowsNT.Shell")
         if shell:
-            return f"{shell[0]['name']} (no list for {exe or 'this window'})", shell[0]["sections"], False
+            return f"{shell[0]['name']} shortcuts (no list for this app)", shell[0]["sections"], False
         return f"No shortcut list for {exe or 'this window'}", [], False
 
 
@@ -366,7 +371,7 @@ class Shortcuts:
 PAGE = r"""<!doctype html>
 <html><head><meta charset="utf-8">
 <style>
-:root { --bg: rgba(9, 12, 17, 0.88); --fg: #e6edf3; --dim: #8b949e; --accent: #58a6ff;
+:root { --bg: #090c11; --fg: #e6edf3; --dim: #8b949e; --accent: #58a6ff;
         --key: #1c2129; --keyline: #3a414b; --kbd: #262c36; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
@@ -454,7 +459,7 @@ function render(p) {
   for (const s of p.sections) {
     html.push('<div class="sec"><h3>' + esc(s.name) + '</h3>');
     for (const r of s.rows) {
-      const keys = r.keys.map(c => c.map(k => '<kbd>' + esc(k) + '</kbd>').join('')).join('<span class="then">then</span>');
+      const keys = r.keys.map(c => c.map(k => '<kbd>' + esc(k) + '</kbd>').join('')).join('<span class="then">,</span>');  // PowerToys lists chords and alternatives alike
       html.push('<div class="row' + (r.rec ? ' rec' : '') + '"><span class="keys">' + keys + '</span><span class="name">' +
                 esc(r.name) + (r.desc ? '<span class="d">' + esc(r.desc) + '</span>' : '') + '</span></div>');
     }
@@ -526,7 +531,11 @@ class Overlay:
         user32.ShowWindow(h, SW_HIDE)
         ex = user32.GetWindowLongPtrW(h, GWL_EXSTYLE)
         ex = (ex | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE) & ~WS_EX_APPWINDOW  # no taskbar / alt-tab, no focus
+        if OPACITY < 1:  # see-through, and clicks fall through to the app underneath
+            ex |= WS_EX_LAYERED | WS_EX_TRANSPARENT
         user32.SetWindowLongPtrW(h, GWL_EXSTYLE, ex)
+        if OPACITY < 1:
+            user32.SetLayeredWindowAttributes(h, 0, int(OPACITY * 255), LWA_ALPHA)
         user32.SetWindowPos(h, HWND_TOPMOST, 0, 0, 0, 0,
                             SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_FRAMECHANGED)
         # pywebview's first Show() activates the window; hand focus back to whoever had it.
@@ -665,7 +674,7 @@ def main():
 
     overlay = Overlay({"layer": args.test, "seconds": args.seconds, "exe": args.exe} if args.test else None)
     window = webview.create_window(TITLE, html=PAGE, frameless=True, on_top=True, focus=False,
-                                   transparent=True, shadow=False, resizable=False, easy_drag=False,
+                                   shadow=False, resizable=False, easy_drag=False,
                                    x=-32000, y=-32000, width=800, height=450, background_color="#090c11")
     webview.start(overlay.start, (window,), private_mode=True,
                   storage_path=os.path.join(DATA, "webview"))
