@@ -13,6 +13,11 @@
 
 #include "cs_clock.h"
 
+/* The node lives in config/corne.keymap; its binding in dts/bindings (module dts_root).
+ * Without it the right half's clock could never be set, so fail the build instead. */
+BUILD_ASSERT(DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT),
+             "cs_clock behavior node (compatible corne,behavior-clock) missing from the keymap");
+
 #if DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)
 
 static int on_pressed(struct zmk_behavior_binding *binding,
