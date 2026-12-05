@@ -13,7 +13,9 @@
  *     unlocks, so the right hand can stay on the mouse.
  *   - SYM is grouped by meaning: one rule per row/column (see the layer comment).
  *   - FUN = hold Space + Enter together: F-keys, Bluetooth, emergency mouse.
- *   - Hold Esc = cheatsheet overlay on Windows (sends F24 while held).
+ *   - Hold Esc = cheatsheet overlay on Windows. Esc sends a different hidden key per
+ *     layer while held (Base F24, Nav F23, Sym F22, Num F21 on Tab, Fun F20) so the
+ *     overlay can highlight the layer you're on.
  *
  * Position numbers
  *    0  1  2  3  4  5     6  7  8  9 10 11
@@ -101,7 +103,7 @@
 // ╰──────┴─────┴─────┼─────┼─────┼─────┤   ├─────┼─────┼─────┼─────┴─────┴──────╯
 //                    │Unlck│ Tab │ ▓▓▓ │   │ SYM │Bksp │ Del │
             bindings = <
-    &trans  &kp HOME   &kp UP     &kp END    &kp PG_UP  &kp DEL       &kp HOME    &kp PG_DN     &kp PG_UP     &kp END     &kp C_BRI_DN   &kp C_BRI_UP
+    &esc_cs F23 ESC  &kp HOME   &kp UP     &kp END    &kp PG_UP  &kp DEL       &kp HOME    &kp PG_DN     &kp PG_UP     &kp END     &kp C_BRI_DN   &kp C_BRI_UP
     &trans  &kp LEFT   &kp DOWN   &kp RIGHT  &kp PG_DN  &kp BSPC      &kp LEFT    &kp DOWN      &kp UP        &kp RIGHT   &kp LG(LS(S))  &kp C_MUTE
     &trans  &kp LC(Z)  &kp LC(X)  &kp LC(C)  &kp LC(V)  &kp LC(Y)     &kp C_PREV  &kp C_VOL_DN  &kp C_VOL_UP  &kp C_NEXT  &kp C_PP       &trans
                     &tog NAV  &trans  &trans                    &trans  &kp BSPC  &kp DEL
@@ -121,7 +123,7 @@
 // ╰─────┴─────┴─────┼─────┼─────┼─────┤   ├─────┼─────┼─────┼─────┴─────┴─────╯
 //                   │ Alt │ Tab │ NAV │   │ ▓▓▓ │Bksp │ Del │
             bindings = <
-    &trans  &kp BSLH  &kp CARET  &kp UNDER  &kp DLLR  &kp PRCNT     &kp AMPS   &kp LBKT  &kp RBKT  &kp GRAVE  &kp QMARK  &none
+    &esc_cs F22 ESC  &kp BSLH  &kp CARET  &kp UNDER  &kp DLLR  &kp PRCNT     &kp AMPS   &kp LBKT  &kp RBKT  &kp GRAVE  &kp QMARK  &none
     &trans  &kp PLUS  &kp MINUS  &kp ASTRK  &kp FSLH  &kp EQUAL     &kp PIPE   &kp LPAR  &kp RPAR  &kp SQT    &kp COLON  &none
     &trans  &kp LT    &kp GT     &kp EXCL   &kp AT    &kp HASH      &kp TILDE  &kp LBRC  &kp RBRC  &kp DQT    &kp SEMI   &none
                     &trans  &trans  &trans                    &trans  &kp BSPC  &kp DEL
@@ -139,7 +141,7 @@
 // ╰─────┴─────┴─────┼─────┼─────┼─────┤   ├─────┼─────┼─────┼─────┴─────┴──────╯
 //                   │Unlck│ ▓▓▓ │  0  │   │Enter│Bksp │ Gui │
             bindings = <
-    &kp TAB   &kp ASTRK  &kp N7  &kp N8  &kp N9  &kp PLUS     &none  &none  &none  &none  &none  &none
+    &esc_cs F21 TAB  &kp ASTRK  &kp N7  &kp N8  &kp N9  &kp PLUS     &none  &none  &none  &none  &none  &none
     &kp BSPC  &kp MINUS  &kp N4  &kp N5  &kp N6  &kp EQUAL    &none  &none  &none  &none  &none  &none
     &kp RET   &kp FSLH   &kp N1  &kp N2  &kp N3  &kp DOT      &none  &none  &none  &none  &none  &tog NUM
                     &tog NUM  &trans  &kp N0                  &kp RET  &kp BSPC  &trans
@@ -151,15 +153,17 @@
 // Hold Space + Enter together. F-keys sit where NUM puts the matching digit.
 // Right hand: Bluetooth on top, emergency mouse on hjkl (clicks beside it).
 // ╭─────┬─────┬─────┬─────┬─────┬─────╮   ╭─────┬─────┬─────┬─────┬──────┬──────╮
-// │Boot │ F12 │ F7  │ F8  │ F9  │PrtSc│   │ PC  │ Mac │ TP  │BTclr│USB/BT│ Boot │
+// Left Boot is bottom-left (not under Esc) so holding Esc for the cheatsheet can't hit it.
+// ╭─────┬─────┬─────┬─────┬─────┬─────╮   ╭─────┬─────┬─────┬─────┬──────┬──────╮
+// │Esc/C│ F12 │ F7  │ F8  │ F9  │PrtSc│   │ PC  │ Mac │ TP  │BTclr│USB/BT│ Boot │
 // │     │ F11 │ F4  │ F5  │ F6  │     │   │ M←  │ M↓  │ M↑  │ M→  │LClick│RClick│
-// │     │ F10 │ F1  │ F2  │ F3  │     │   │Back │Scr↓ │Scr↑ │ Fwd │MClick│Reset │
+// │Boot │ F10 │ F1  │ F2  │ F3  │     │   │Back │Scr↓ │Scr↑ │ Fwd │MClick│Reset │
 // ╰─────┴─────┴─────┼─────┼─────┼─────┤   ├─────┼─────┼─────┼─────┴──────┴──────╯
 //                   │     │     │ ▓▓▓ │   │ ▓▓▓ │     │     │
             bindings = <
-    &bootloader &kp F12  &kp F7  &kp F8  &kp F9  &kp PSCRN     &bt BT_SEL 0    &bt BT_SEL 1    &bt BT_SEL 2  &bt BT_CLR      &out OUT_TOG  &bootloader
-    &none       &kp F11  &kp F4  &kp F5  &kp F6  &none         &mmv MOVE_LEFT  &mmv MOVE_DOWN  &mmv MOVE_UP  &mmv MOVE_RIGHT  &mkp LCLK     &mkp RCLK
-    &none       &kp F10  &kp F1  &kp F2  &kp F3  &none         &mkp MB4        &msc SCRL_DOWN  &msc SCRL_UP  &mkp MB5         &mkp MCLK     &sys_reset
+    &esc_cs F20 ESC  &kp F12  &kp F7  &kp F8  &kp F9  &kp PSCRN     &bt BT_SEL 0    &bt BT_SEL 1    &bt BT_SEL 2  &bt BT_CLR      &out OUT_TOG  &bootloader
+    &none            &kp F11  &kp F4  &kp F5  &kp F6  &none         &mmv MOVE_LEFT  &mmv MOVE_DOWN  &mmv MOVE_UP  &mmv MOVE_RIGHT  &mkp LCLK     &mkp RCLK
+    &bootloader      &kp F10  &kp F1  &kp F2  &kp F3  &none         &mkp MB4        &msc SCRL_DOWN  &msc SCRL_UP  &mkp MB5         &mkp MCLK     &sys_reset
                     &none  &none  &trans                    &trans  &none  &none
             >;
         };
