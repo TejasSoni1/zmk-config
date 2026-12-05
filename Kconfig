@@ -1,0 +1,34 @@
+# Custom OLED status screens for the Corne (portrait 32x128 on a 128x32 SSD1306).
+
+config CORNE_SCREENS
+    bool "Corne custom OLED status screens"
+    default y
+    depends on ZMK_DISPLAY && ZMK_DISPLAY_STATUS_SCREEN_CUSTOM
+    select LV_USE_IMG
+    select LV_USE_CANVAS
+    help
+      Left: connection, both batteries, layers with lock marks, modifiers, WPM and
+      the bongo cat. Right: link, battery, Luna, key counter and clock.
+
+if CORNE_SCREENS
+
+config CORNE_SCREENS_INVERT
+    bool "Swap lit and dark pixels"
+
+config CORNE_SCREENS_BLANK_AFTER_IDLE_MS
+    int "Show the sleep scene this long after ZMK goes idle, then turn the display off"
+    default 120000
+
+config CORNE_SCREENS_BARK_POSITION
+    int "Key position that makes Luna bark when tapped (right half)"
+    default 39
+
+config CORNE_SCREENS_TAP_MS
+    int "Press shorter than this counts as a tap (bark); longer = hold (sneak)"
+    default 200
+
+config CORNE_SCREENS_RUN_KEYS
+    int "Right-hand key presses within 2 s that make Luna run instead of walk"
+    default 6
+
+endif

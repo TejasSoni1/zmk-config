@@ -42,9 +42,43 @@ quick tap is still Esc.
 
 ## Screens
 
-[zmk-nice-oled](https://github.com/mctechnology17/zmk-nice-oled) (`zmk-v0.3` branch).
-Left: WPM bongo cat, layer, BT profile, USB/BLE, both batteries, modifiers. Right: nyan
-cat. Both blank after 30 s idle.
+Our own status screens (`screens/` in this repo; the repo is also a Zephyr module via
+`zephyr/module.yml`). Both 128x32 OLEDs are read upright, 32 px wide and 128 px tall.
+
+![all states](docs/screens/all_states.png)
+
+**Left (central)**, top to bottom: connection (Bluetooth rune + PC / MAC / TPAD, blinking
+while that host isn't connected; or a plug + USB), both batteries (bar + %, bolt while the
+left half has USB power, `R LOST` when the right half is gone, low batteries blink),
+the five layers with the active one inverted and a padlock on a locked (toggled) layer,
+Ctrl / Shift / Alt / Gui, WPM (live 5 s, AVG = average over the seconds you actually typed
+in the last 30 s, TOP = best this session) and the bongo cat, which slaps one paw per key
+press, lifts both when you let go and rests after 1.5 s.
+
+**Right (peripheral)**: link to the left half (a blinking inverted `LOST` bar when it drops),
+its battery, Luna the dog (sits when idle, walks / runs while you type with the right hand,
+barks when Enter is tapped, sneaks while Enter is held, hops on the first key after a pause),
+the number of right-hand key presses since power-on and a 24 h clock (`--:--` until the time
+is known).
+
+**Idle:** after 30 s without typing both screens freeze on a sleep scene (cat resting,
+Luna with z's, no animation), 2 minutes later they switch off. Any key wakes them.
+
+Animations: [left](docs/screens/left_bongo.gif), [right](docs/screens/right_luna.gif).
+
+**Changing them:** the layout lives in `tools/screens/layout_spec.py`, the small fonts in
+`pixel_fonts.py`, icons in `icons.py`. After an edit run
+
+```
+uv run --no-project --with pillow python -I tools/screens/render_screens.py      # previews -> docs/screens
+uv run --no-project python -I tools/screens/gen_screens.py                       # C tables -> screens/generated
+uv run --no-project --with pillow --with ziglang python -I tools/screens/hosttest/run_hosttest.py
+```
+
+The last one compiles the firmware's drawing code on the PC and checks it against the
+previews pixel for pixel. Bongo cat and Luna art and the 16 px Pixel Operator font come from
+[zmk-nice-oled](https://github.com/mctechnology17/zmk-nice-oled) (MIT, see
+`tools/screens/vendor_nice_oled/LICENSE`).
 
 ## Machines (FUN)
 

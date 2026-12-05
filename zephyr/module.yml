@@ -1,0 +1,7 @@
+# This config repo is also a Zephyr module: ZMK's build-user-config workflow adds it
+# with -DZMK_EXTRA_MODULES when zephyr/module.yml exists. It provides the custom
+# OLED status screens in screens/.
+name: corne-screens
+build:
+  cmake: .
+  kconfig: Kconfig
