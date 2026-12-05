@@ -1,7 +1,7 @@
 layout: {zmk_keyboard: corne}
 layers:
   Base:
-  - Tab
+  - Esc
   - Q
   - W
   - E
@@ -14,16 +14,16 @@ layers:
   - P
   - '-'
   - Shift
-  - {t: A, h: Gui}
-  - {t: S, h: Alt}
-  - {t: D, h: Ctrl}
-  - {t: F, h: Shift}
+  - A
+  - S
+  - D
+  - F
   - G
   - H
-  - {t: J, h: Shift}
-  - {t: K, h: Ctrl}
-  - {t: L, h: Alt}
-  - {t: ;, h: Gui}
+  - J
+  - K
+  - L
+  - ;
   - ''''
   - Ctrl
   - Z
@@ -36,96 +36,96 @@ layers:
   - ','
   - .
   - /
-  - Shift
-  - {t: Esc, h: Media}
-  - {t: Tab, h: Mouse}
+  - NAV lock
+  - Alt
+  - {t: Tab, h: Num}
   - {t: Space, h: Nav}
   - {t: Enter, h: Sym}
-  - {t: Bksp, h: Num}
-  - {t: Del, h: Fun}
+  - Bksp
+  - Gui
   Nav:
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
+  - {t: ▽, type: trans}
+  - Home
+  - ↑
+  - End
+  - PgUp
+  - Del
   - Home
   - PgDn
   - PgUp
   - End
-  - ''
-  - ''
-  - ''
-  - Gui
-  - Alt
-  - Ctrl
-  - Shift
-  - ''
+  - Bri-
+  - Bri+
+  - {t: ▽, type: trans}
+  - ←
+  - ↓
+  - →
+  - PgDn
+  - Bksp
   - ←
   - ↓
   - ↑
   - →
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
+  - Snip
+  - Mute
   - {t: ▽, type: trans}
+  - Undo
+  - Cut
+  - Copy
+  - Paste
+  - Redo
+  - Prev
+  - Vol-
+  - Vol+
+  - Next
+  - Play
+  - {t: ▽, type: trans}
+  - NAV lock
   - {t: ▽, type: trans}
   - {type: held}
-  - Enter
+  - {t: ▽, type: trans}
   - Bksp
   - Del
   Sym:
-  - ''
+  - '`'
   - '!'
   - '@'
   - '#'
+  - $
+  - '%'
   - ^
-  - '`'
-  - '?'
+  - '&'
+  - '*'
+  - (
+  - )
+  - '~'
+  - {t: ▽, type: trans}
+  - \
+  - '='
+  - +
+  - '-'
+  - _
+  - '|'
+  - '['
+  - ']'
   - '{'
   - '}'
   - '"'
+  - {t: ▽, type: trans}
+  - <
+  - '>'
   - ''''
-  - ''
-  - ''
-  - +
-  - '='
-  - $
-  - \
-  - '%'
-  - '-'
-  - (
-  - )
+  - '"'
+  - '`'
+  - '?'
   - ':'
   - ;
   - ''
   - ''
-  - '~'
-  - '*'
-  - '&'
-  - _
-  - '|'
-  - /
-  - '['
-  - ']'
-  - <
-  - '>'
   - ''
-  - ''
-  - ''
-  - Space
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
   - {type: held}
   - Bksp
   - Del
@@ -149,72 +149,29 @@ layers:
   - '6'
   - '='
   - ''
-  - Shift
-  - Ctrl
-  - Alt
-  - Gui
+  - ''
+  - ''
+  - ''
+  - ''
   - ''
   - Enter
   - /
   - '1'
   - '2'
   - '3'
-  - ','
-  - ''
+  - .
   - ''
   - ''
   - ''
   - ''
   - ''
   - NUM lock
-  - .
+  - NUM lock
+  - {type: held}
   - '0'
   - Enter
-  - {type: held}
-  - ''
-  Media:
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - Bri-
-  - Bri+
-  - ''
-  - ''
-  - ''
-  - ''
-  - Gui
-  - Alt
-  - Ctrl
-  - Shift
-  - ''
-  - Prev
-  - Vol-
-  - Vol+
-  - Next
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - Snip (Win)
-  - Shot (Mac)
-  - ''
-  - ''
-  - ''
-  - ''
-  - {type: held}
-  - ''
-  - ''
-  - Play
-  - Mute
-  - ''
+  - Bksp
+  - {t: ▽, type: trans}
   Fun:
   - Boot
   - F12
@@ -234,70 +191,27 @@ layers:
   - F5
   - F6
   - ''
-  - ''
-  - NUM lock
-  - ''
-  - ''
-  - Studio unlock
-  - Reset
+  - Mouse ←
+  - Mouse ↓
+  - Mouse ↑
+  - Mouse →
+  - L click
+  - R click
   - ''
   - F10
   - F1
   - F2
   - F3
   - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - {type: held}
-  Mouse:
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - Scroll ←
+  - Back
   - Scroll ↓
   - Scroll ↑
-  - Scroll →
-  - ''
-  - ''
-  - ''
-  - Gui
-  - Alt
-  - Ctrl
-  - Shift
-  - ''
-  - Mouse ←
-  - Mouse ↓
-  - Mouse ↑
-  - Mouse →
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - ''
-  - Back
   - Fwd
-  - ''
-  - ''
-  - ''
+  - M click
+  - Reset
   - ''
   - ''
   - {type: held}
+  - {type: held}
   - ''
-  - L click
-  - R click
-  - M click
+  - ''
