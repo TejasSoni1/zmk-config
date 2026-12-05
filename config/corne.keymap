@@ -62,6 +62,12 @@
             tapping-term-ms = <250>;
             bindings = <&kp>, <&kp>;
         };
+        /* Not for the keymap: the left half uses it to pass the PC's time to the right
+         * half's screen clock (see tools/clock_sync.pyw and screens/). */
+        cs_clock: cs_clock {
+            compatible = "corne,behavior-clock";
+            #binding-cells = <2>;
+        };
     };
 
     conditional_layers {

@@ -1,0 +1,7 @@
+# Sets the OLED screens' clock: param1 = seconds since local midnight, param2 = weekday.
+# Invoked by the firmware (raw HID time sync), not from keymap bindings.
+description: Corne screens clock sync behavior
+
+compatible: "corne,behavior-clock"
+
+include: two_param.yaml

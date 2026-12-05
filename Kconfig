@@ -32,3 +32,32 @@ config CORNE_SCREENS_RUN_KEYS
     default 6
 
 endif
+
+config CORNE_RAW_HID
+    bool "Raw HID channel PC -> left half (clock sync for the screens)"
+    default y
+    depends on CORNE_SCREENS && (!ZMK_SPLIT || ZMK_SPLIT_ROLE_CENTRAL)
+    help
+      Adds a vendor HID interface (usage page 0xFF60, 32-byte reports) over USB
+      (needs CONFIG_USB_HID_DEVICE_COUNT=2) and a second HID service over BLE.
+      tools/clock_sync.pyw sends the local time through it.
+
+if CORNE_RAW_HID
+
+config CORNE_RAW_HID_USAGE_PAGE
+    hex "Raw HID usage page"
+    default 0xFF60
+
+config CORNE_RAW_HID_USAGE
+    hex "Raw HID usage"
+    default 0x61
+
+config CORNE_RAW_HID_REPORT_SIZE
+    int "Raw HID report size"
+    default 32
+
+config CORNE_RAW_HID_USB_DEVICE
+    string "Zephyr USB HID device used for raw HID"
+    default "HID_1"
+
+endif

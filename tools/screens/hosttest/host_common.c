@@ -15,6 +15,7 @@ static bool sleeping_flag;
 struct k_work_q *cs_work_q(void) { return &q; }
 bool cs_sleeping(void) { return sleeping_flag; }
 void cs_request_redraw(void) {}
+void cs_clock_changed(void) {}
 
 /* write the framebuffer as a plain PBM (1 = lit) */
 void host_dump(const char *path) {

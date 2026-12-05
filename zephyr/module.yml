@@ -1,7 +1,9 @@
 # This config repo is also a Zephyr module: ZMK's build-user-config workflow adds it
 # with -DZMK_EXTRA_MODULES when zephyr/module.yml exists. It provides the custom
-# OLED status screens in screens/.
+# OLED status screens in screens/ and the cs_clock behavior binding in dts/.
 name: corne-screens
 build:
   cmake: .
   kconfig: Kconfig
+  settings:
+    dts_root: .

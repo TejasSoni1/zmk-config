@@ -221,12 +221,12 @@ static void draw_conn(bool blink) {
         cs_blit(&cs_icon_bt, CS_LEFT_CONN_ICON_X, CS_LEFT_CONN_Y, CS_ON);
     }
     int p = ep.ble.profile_index;
-    char num[8];
+    char num[4] = "BT?";
     const char *name = num;
     if (p >= 0 && p < CS_PROFILE_NAMES_COUNT) {
         name = profile_names[p];
-    } else {
-        snprintf(num, sizeof(num), "BT%d", p + 1);
+    } else if (p >= 0 && p < 9) {
+        num[2] = '1' + p;
     }
     cs_text(CS_LEFT_CONN_TEXT_X, CS_LEFT_CONN_Y, name, &cs_font_s7, CS_ON, CS_LEFT_ALIGN, 0);
 }

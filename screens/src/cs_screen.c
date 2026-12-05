@@ -13,6 +13,7 @@
 #include <zmk/events/activity_state_changed.h>
 #include <zmk/activity.h>
 
+#include "cs_clock.h"
 #include "cs_screen.h"
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
@@ -81,6 +82,40 @@ void cs_request_redraw(void) {
     }
 }
 
+/* ---------------------------------------------------------------- clock refresh */
+
+/* Only the right half shows the clock: redraw on each minute while the display is on. */
+#define CS_SHOWS_CLOCK (IS_ENABLED(CONFIG_ZMK_SPLIT) && !IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL))
+
+static void clock_tick_cb(struct k_work *work);
+static K_WORK_DELAYABLE_DEFINE(clock_tick_work, clock_tick_cb);
+
+static void schedule_clock_tick(void) {
+    uint32_t s;
+    if (!CS_SHOWS_CLOCK || blanked || !cs_clock_seconds(&s)) {
+        k_work_cancel_delayable(&clock_tick_work);
+        return;
+    }
+    k_work_reschedule_for_queue(cs_work_q(), &clock_tick_work, K_MSEC((60 - s % 60) * 1000 + 50));
+}
+
+static void clock_tick_cb(struct k_work *work) {
+    redraw();
+    schedule_clock_tick();
+}
+
+static void clock_changed_cb(struct k_work *work) {
+    redraw();
+    schedule_clock_tick();
+}
+static K_WORK_DEFINE(clock_changed_work, clock_changed_cb);
+
+void cs_clock_changed(void) {
+    if (CS_SHOWS_CLOCK && canvas != NULL) {
+        k_work_submit_to_queue(cs_work_q(), &clock_changed_work);
+    }
+}
+
 /* ---------------------------------------------------------------- idle / blank */
 
 static void blank_cb(struct k_work *work) {
@@ -90,6 +125,7 @@ static void blank_cb(struct k_work *work) {
     display_blanking_on(display);
     k_timer_stop(&display_timer); /* no LVGL ticks at all while dark */
     blanked = true;
+    k_work_cancel_delayable(&clock_tick_work);
 }
 static K_WORK_DELAYABLE_DEFINE(blank_work, blank_cb);
 
@@ -102,6 +138,7 @@ static void activity_cb(struct k_work *work) {
             display_blanking_off(display);
             k_timer_start(&display_timer, K_MSEC(CONFIG_ZMK_DISPLAY_TICK_PERIOD_MS),
                           K_MSEC(CONFIG_ZMK_DISPLAY_TICK_PERIOD_MS));
+            schedule_clock_tick();
         }
         if (atomic_set(&sleeping, 0)) {
             cs_role_sleep_changed(false);
@@ -139,5 +176,6 @@ lv_obj_t *zmk_display_status_screen(void) {
 
     cs_role_init();
     redraw();
+    schedule_clock_tick();
     return screen;
 }
