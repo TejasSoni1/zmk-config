@@ -36,6 +36,15 @@ never triggers one.
 **Locks:** the bottom-right key locks NAV (or NUM while holding Tab). The left outer
 thumb unlocks.
 
+**Cheatsheet:** hold Esc (250 ms) to show the cheatsheet overlay on Windows; it sends
+F24 while held. A quick tap is still Esc.
+
+## Screens
+
+[zmk-nice-oled](https://github.com/mctechnology17/zmk-nice-oled) (`zmk-v0.3` branch).
+Left: WPM bongo cat, layer, BT profile, USB/BLE, both batteries, modifiers. Right: nyan
+cat. Both blank after 30 s idle.
+
 ## Machines (FUN)
 
 Top row on the right: **PC**, **Mac**, **ThinkPad**. Each one switches to its own
