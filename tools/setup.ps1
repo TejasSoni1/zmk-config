@@ -52,4 +52,24 @@ if ($pyw) {
   Write-Host "then run this script again."
 }
 
+# Cheatsheet overlay (hold Esc): own venv, PowerToys for the app shortcut lists, starts at login
+if (-not (Test-Path "$env:LOCALAPPDATA\PowerToys\PowerToys.exe") -and -not (Test-Path "$env:ProgramFiles\PowerToys\PowerToys.exe")) {
+  Write-Host "Installing PowerToys (app shortcut lists)..."
+  winget install --id Microsoft.PowerToys -e --silent --accept-source-agreements --accept-package-agreements
+}
+if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
+  Write-Host "Installing uv..."
+  winget install --id astral-sh.uv -e --silent --accept-source-agreements --accept-package-agreements
+  Refresh-Path
+}
+$venv = Join-Path $env:LOCALAPPDATA "corne-cheatsheet\venv"
+if (-not (Test-Path "$venv\Scripts\pythonw.exe")) { uv venv --python 3.14 $venv }
+uv pip install --python "$venv\Scripts\python.exe" pywebview pynput pyyaml
+$sheet = Join-Path $repo "tools\cheatsheet.pyw"
+$ws = New-Object -ComObject WScript.Shell
+$lnk = $ws.CreateShortcut((Join-Path ([Environment]::GetFolderPath("Startup")) "Corne cheatsheet.lnk"))
+$lnk.TargetPath = "$venv\Scripts\pythonw.exe"; $lnk.Arguments = "`"$sheet`""; $lnk.WorkingDirectory = $repo; $lnk.Save()
+Start-Process "$venv\Scripts\pythonw.exe" "`"$sheet`"" -WorkingDirectory $repo
+Write-Host "Cheatsheet running: hold Esc on the Corne. It starts with Windows from now on."
+
 gh repo view --web
