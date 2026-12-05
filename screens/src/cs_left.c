@@ -221,7 +221,7 @@ static void draw_conn(bool blink) {
         cs_blit(&cs_icon_bt, CS_LEFT_CONN_ICON_X, CS_LEFT_CONN_Y, CS_ON);
     }
     int p = ep.ble.profile_index;
-    char num[4];
+    char num[8];
     const char *name = num;
     if (p >= 0 && p < CS_PROFILE_NAMES_COUNT) {
         name = profile_names[p];
