@@ -2,15 +2,18 @@
  * Tejas's Corne (42 keys, ZMK v0.3)
  *
  * Big ideas
- *   - QWERTY letters stay put. Home row mods (GACS) with timing-aware settings.
- *   - Every high-traffic non-letter (Space, Enter, Bksp, Tab, Esc, Del) lives on a thumb.
- *   - Thumb holds open layers. Left thumb holds open right-hand layers and vice versa.
- *   - SYM is laid out for LaTeX/markdown first: \ $ = + on the left home row,
- *     ^ above \ and _ below it, every bracket pair on the right hand.
- *   - NUM is a left-hand numpad so the right hand can stay on the mouse in CAD.
- *   - FUN-layer keys pick the machine (Bluetooth profile).
+ *   - Letters are only letters. One plain key per modifier: Shift and Ctrl on the
+ *     left pinky column, Alt on the left outer thumb, Gui on the right outer thumb.
+ *   - Anything needed with the right hand on the mouse opens from a LEFT thumb:
+ *     NAV (Space) and NUM (Tab). SYM is on Enter. Backspace is a plain key.
+ *   - Layer thumbs ignore holds while you're typing fast (require-prior-idle),
+ *     so rolls like "a b" never turn into arrows.
+ *   - NAV has arrows on both hands: WASD on the left, hjkl on the right.
+ *   - Bottom-right key locks NAV (or NUM while holding Tab). Left outer thumb
+ *     unlocks, so the right hand can stay on the mouse.
+ *   - FUN = hold Space + Enter together: F-keys, Bluetooth, emergency mouse.
  *
- * Position numbers (used by home row mods)
+ * Position numbers
  *    0  1  2  3  4  5     6  7  8  9 10 11
  *   12 13 14 15 16 17    18 19 20 21 22 23
  *   24 25 26 27 28 29    30 31 32 33 34 35
@@ -23,49 +26,17 @@
 #include <dt-bindings/zmk/outputs.h>
 #include <dt-bindings/zmk/pointing.h>
 
-#define BASE  0
-#define NAV   1
-#define SYM   2
-#define NUM   3
-#define MEDIA 4
-#define FUN   5
-#define MOUSE 6
-
-#define KEYS_L 0 1 2 3 4 5 12 13 14 15 16 17 24 25 26 27 28 29
-#define KEYS_R 6 7 8 9 10 11 18 19 20 21 22 23 30 31 32 33 34 35
-#define THUMBS 36 37 38 39 40 41
+#define BASE 0
+#define NAV  1
+#define SYM  2
+#define NUM  3
+#define FUN  4
 
 / {
     behaviors {
-        /* Home row mods. A mod only activates when the next key is on the OTHER hand
-         * (or a thumb), and never while you're mid-word (require-prior-idle).
-         * Your test: 94 ms median hold, 156 ms p95, ~0 simulated misfires. */
-        hml: home_row_mod_left {
-            compatible = "zmk,behavior-hold-tap";
-            display-name = "Home Row Mod Left";
-            #binding-cells = <2>;
-            flavor = "balanced";
-            tapping-term-ms = <280>;
-            quick-tap-ms = <175>;
-            require-prior-idle-ms = <150>;
-            bindings = <&kp>, <&kp>;
-            hold-trigger-key-positions = <KEYS_R THUMBS>;
-            hold-trigger-on-release;
-        };
-        hmr: home_row_mod_right {
-            compatible = "zmk,behavior-hold-tap";
-            display-name = "Home Row Mod Right";
-            #binding-cells = <2>;
-            flavor = "balanced";
-            tapping-term-ms = <280>;
-            quick-tap-ms = <175>;
-            require-prior-idle-ms = <150>;
-            bindings = <&kp>, <&kp>;
-            hold-trigger-key-positions = <KEYS_L THUMBS>;
-            hold-trigger-on-release;
-        };
         /* Thumb keys: tap for the key, hold for the layer.
-         * Tap then hold quickly (within 175 ms) to auto-repeat, e.g. Bksp. */
+         * Within 150 ms of another key press they always tap, so fast typing
+         * never opens a layer. Pause briefly, then hold, to open one. */
         lth: thumb_layer_tap {
             compatible = "zmk,behavior-hold-tap";
             display-name = "Thumb Layer Tap";
@@ -73,7 +44,16 @@
             flavor = "balanced";
             tapping-term-ms = <200>;
             quick-tap-ms = <175>;
+            require-prior-idle-ms = <150>;
             bindings = <&mo>, <&kp>;
+        };
+    };
+
+    conditional_layers {
+        compatible = "zmk,conditional-layers";
+        fun_layer {
+            if-layers = <NAV SYM>;
+            then-layer = <FUN>;
         };
     };
 
@@ -82,93 +62,91 @@
 
         base {
             display-name = "Base";
-// ╭──────┬──────┬──────┬──────┬──────┬──────╮   ╭──────┬──────┬──────┬──────┬──────┬──────╮
-// │ Tab  │  Q   │  W   │  E   │  R   │  T   │   │  Y   │  U   │  I   │  O   │  P   │  -   │
-// │ Shift│ A/Gui│ S/Alt│D/Ctrl│F/Shft│  G   │   │  H   │J/Shft│K/Ctrl│ L/Alt│;/Gui │  '   │
-// │ Ctrl │  Z   │  X   │  C   │  V   │  B   │   │  N   │  M   │  ,   │  .   │  /   │ Shift│
-// ╰──────┴──────┴──────┼──────┼──────┼──────┤   ├──────┼──────┼──────┼──────┴──────┴──────╯
-//                      │Esc   │Tab   │Space │   │Enter │Bksp  │Del   │
-//                      │MEDIA │MOUSE │NAV   │   │SYM   │NUM   │FUN   │
+// ╭──────┬─────┬─────┬─────┬─────┬─────╮   ╭─────┬─────┬─────┬─────┬─────┬──────╮
+// │ Esc  │  Q  │  W  │  E  │  R  │  T  │   │  Y  │  U  │  I  │  O  │  P  │  -   │
+// │ Shift│  A  │  S  │  D  │  F  │  G  │   │  H  │  J  │  K  │  L  │  ;  │  '   │
+// │ Ctrl │  Z  │  X  │  C  │  V  │  B  │   │  N  │  M  │  ,  │  .  │  /  │NAVlck│
+// ╰──────┴─────┴─────┼─────┼─────┼─────┤   ├─────┼─────┼─────┼─────┴─────┴──────╯
+//                    │ Alt │ Tab │Space│   │Enter│Bksp │ Gui │
+//                    │     │ NUM │ NAV │   │ SYM │     │     │
             bindings = <
-    &kp TAB    &kp Q          &kp W          &kp E           &kp R           &kp T     &kp Y  &kp U           &kp I           &kp O          &kp P           &kp MINUS
-    &kp LSHFT  &hml LGUI A    &hml LALT S    &hml LCTRL D    &hml LSHFT F    &kp G     &kp H  &hmr RSHFT J    &hmr RCTRL K    &hmr LALT L    &hmr RGUI SEMI  &kp SQT
-    &kp LCTRL  &kp Z          &kp X          &kp C           &kp V           &kp B     &kp N  &kp M           &kp COMMA       &kp DOT        &kp FSLH        &kp RSHFT
-                    &lth MEDIA ESC  &lth MOUSE TAB  &lth NAV SPACE     &lth SYM RET  &lth NUM BSPC  &lth FUN DEL
+    &kp ESC    &kp Q  &kp W  &kp E  &kp R  &kp T     &kp Y  &kp U  &kp I      &kp O    &kp P     &kp MINUS
+    &kp LSHFT  &kp A  &kp S  &kp D  &kp F  &kp G     &kp H  &kp J  &kp K      &kp L    &kp SEMI  &kp SQT
+    &kp LCTRL  &kp Z  &kp X  &kp C  &kp V  &kp B     &kp N  &kp M  &kp COMMA  &kp DOT  &kp FSLH  &tog NAV
+                    &kp LALT  &lth NUM TAB  &lth NAV SPACE     &lth SYM RET  &kp BSPC  &kp LGUI
             >;
         };
 
         nav {
             display-name = "Nav";
-// Held by Space. Arrows on hjkl, Home/PgDn/PgUp/End right above them.
-// Left home row = plain mods, so Ctrl+Shift+Left = Space + D + F + H.
+// Held by Space. Arrows on both hands; media under the right hand.
+// Left: WASD arrows, Home/End beside Up, clipboard on Z X C V. Shift/Ctrl stay on the pinky.
+// ╭──────┬─────┬─────┬─────┬─────┬─────╮   ╭─────┬─────┬─────┬─────┬─────┬──────╮
+// │ Esc  │Home │  ↑  │ End │PgUp │ Del │   │Home │PgDn │PgUp │ End │Bri- │ Bri+ │
+// │ Shift│  ←  │  ↓  │  →  │PgDn │Bksp │   │  ←  │  ↓  │  ↑  │  →  │Snip │ Mute │
+// │ Ctrl │Undo │ Cut │Copy │Paste│Redo │   │Prev │Vol- │Vol+ │Next │Play │NAVlck│
+// ╰──────┴─────┴─────┼─────┼─────┼─────┤   ├─────┼─────┼─────┼─────┴─────┴──────╯
+//                    │Unlck│ Tab │ ▓▓▓ │   │ SYM │Bksp │ Del │
             bindings = <
-    &none  &none     &none     &none      &none      &none       &kp HOME  &kp PG_DN &kp PG_UP &kp END   &none  &none
-    &none  &kp LGUI  &kp LALT  &kp LCTRL  &kp LSHFT  &none       &kp LEFT  &kp DOWN  &kp UP    &kp RIGHT &none  &none
-    &none  &none     &none     &none      &none      &none       &none     &none     &none     &none     &none  &none
-                    &trans  &trans  &trans                  &kp RET  &kp BSPC  &kp DEL
+    &trans  &kp HOME   &kp UP     &kp END    &kp PG_UP  &kp DEL       &kp HOME    &kp PG_DN     &kp PG_UP     &kp END     &kp C_BRI_DN   &kp C_BRI_UP
+    &trans  &kp LEFT   &kp DOWN   &kp RIGHT  &kp PG_DN  &kp BSPC      &kp LEFT    &kp DOWN      &kp UP        &kp RIGHT   &kp LG(LS(S))  &kp C_MUTE
+    &trans  &kp LC(Z)  &kp LC(X)  &kp LC(C)  &kp LC(V)  &kp LC(Y)     &kp C_PREV  &kp C_VOL_DN  &kp C_VOL_UP  &kp C_NEXT  &kp C_PP       &trans
+                    &tog NAV  &trans  &trans                    &trans  &kp BSPC  &kp DEL
             >;
         };
 
         sym {
             display-name = "Sym";
 // Held by Enter.
+// Top row = the Shift+1..0 symbols in their normal-keyboard spots. Below, grouped:
+// LaTeX/math on the left home row, bracket pairs on the right.
 // ╭─────┬─────┬─────┬─────┬─────┬─────╮   ╭─────┬─────┬─────┬─────┬─────┬─────╮
-// │     │  !  │  @  │  #  │  ^  │  `  │   │  ?  │  {  │  }  │  "  │  '  │     │
-// │     │  +  │  =  │  $  │  \  │  %  │   │  -  │  (  │  )  │  :  │  ;  │     │
-// │     │  ~  │  *  │  &  │  _  │  |  │   │  /  │  [  │  ]  │  <  │  >  │     │
+// │  `  │  !  │  @  │  #  │  $  │  %  │   │  ^  │  &  │  *  │  (  │  )  │  ~  │
+// │Shift│  \  │  =  │  +  │  -  │  _  │   │  |  │  [  │  ]  │  {  │  }  │  "  │
+// │ Ctrl│  <  │  >  │  '  │  "  │  `  │   │  ?  │  :  │  ;  │     │     │     │
 // ╰─────┴─────┴─────┼─────┼─────┼─────┤   ├─────┼─────┼─────┼─────┴─────┴─────╯
-//                   │     │     │Space│   │ ▓▓▓ │Bksp │ Del │
+//                   │ Alt │ Tab │ NAV │   │ ▓▓▓ │Bksp │ Del │
             bindings = <
-    &none  &kp EXCL   &kp AT     &kp HASH   &kp CARET  &kp GRAVE     &kp QMARK  &kp LBRC  &kp RBRC  &kp DQT    &kp SQT   &none
-    &none  &kp PLUS   &kp EQUAL  &kp DLLR   &kp BSLH   &kp PRCNT     &kp MINUS  &kp LPAR  &kp RPAR  &kp COLON  &kp SEMI  &none
-    &none  &kp TILDE  &kp ASTRK  &kp AMPS   &kp UNDER  &kp PIPE      &kp FSLH   &kp LBKT  &kp RBKT  &kp LT     &kp GT    &none
-                    &none  &none  &kp SPACE                     &trans  &kp BSPC  &kp DEL
+    &kp GRAVE  &kp EXCL  &kp AT     &kp HASH  &kp DLLR   &kp PRCNT     &kp CARET  &kp AMPS   &kp ASTRK  &kp LPAR   &kp RPAR  &kp TILDE
+    &trans     &kp BSLH  &kp EQUAL  &kp PLUS  &kp MINUS  &kp UNDER     &kp PIPE   &kp LBKT   &kp RBKT   &kp LBRC   &kp RBRC  &kp DQT
+    &trans     &kp LT    &kp GT     &kp SQT   &kp DQT    &kp GRAVE     &kp QMARK  &kp COLON  &kp SEMI   &none      &none     &none
+                    &trans  &trans  &trans                    &trans  &kp BSPC  &kp DEL
             >;
         };
 
         num {
             display-name = "Num";
-// Held by Bksp. Numpad under the left hand, 0 on the left thumb.
-// Lock it on for CAD from FUN, unlock with the left outer thumb.
+// Held by Tab. Numpad under the left hand, 0 on Space.
+// Lock: tap the bottom-right key while holding Tab. Unlock: left outer thumb.
+// ╭─────┬─────┬─────┬─────┬─────┬─────╮   ╭─────┬─────┬─────┬─────┬─────┬──────╮
+// │ Tab │  *  │  7  │  8  │  9  │  +  │   │     │     │     │     │     │      │
+// │ Bksp│  -  │  4  │  5  │  6  │  =  │   │     │     │     │     │     │      │
+// │Enter│  /  │  1  │  2  │  3  │  .  │   │     │     │     │     │     │NUMlck│
+// ╰─────┴─────┴─────┼─────┼─────┼─────┤   ├─────┼─────┼─────┼─────┴─────┴──────╯
+//                   │Unlck│ ▓▓▓ │  0  │   │Enter│Bksp │ Gui │
             bindings = <
-    &kp TAB   &kp ASTRK  &kp N7  &kp N8  &kp N9  &kp PLUS     &none  &none      &none      &none     &none     &none
-    &kp BSPC  &kp MINUS  &kp N4  &kp N5  &kp N6  &kp EQUAL    &none  &kp RSHFT  &kp RCTRL  &kp LALT  &kp RGUI  &none
-    &kp RET   &kp FSLH   &kp N1  &kp N2  &kp N3  &kp COMMA    &none  &none      &none      &none     &none     &none
-                    &tog NUM  &kp DOT  &kp N0                  &kp RET  &trans  &none
-            >;
-        };
-
-        media {
-            display-name = "Media";
-// Held by Esc. Mirrors NAV: prev/vol-/vol+/next on hjkl, brightness above.
-            bindings = <
-    &none  &none     &none     &none      &none      &none       &none            &kp C_BRI_DN  &kp C_BRI_UP  &none     &none  &none
-    &none  &kp LGUI  &kp LALT  &kp LCTRL  &kp LSHFT  &none       &kp C_PREV       &kp C_VOL_DN  &kp C_VOL_UP  &kp C_NEXT &none &none
-    &none  &none     &none     &none      &none      &none       &kp LG(LS(S))    &kp LG(LS(N4)) &none        &none     &none  &none
-                    &trans  &none  &none                    &kp C_PP  &kp C_MUTE  &none
+    &kp TAB   &kp ASTRK  &kp N7  &kp N8  &kp N9  &kp PLUS     &none  &none  &none  &none  &none  &none
+    &kp BSPC  &kp MINUS  &kp N4  &kp N5  &kp N6  &kp EQUAL    &none  &none  &none  &none  &none  &none
+    &kp RET   &kp FSLH   &kp N1  &kp N2  &kp N3  &kp DOT      &none  &none  &none  &none  &none  &tog NUM
+                    &tog NUM  &trans  &kp N0                  &kp RET  &kp BSPC  &trans
             >;
         };
 
         fun {
             display-name = "Fun";
-// Held by Del. F-keys sit where NUM puts the matching digit.
-// Right hand: machine select (BT profile), Bluetooth, CAD number lock.
+// Hold Space + Enter together. F-keys sit where NUM puts the matching digit.
+// Right hand: Bluetooth on top, emergency mouse on hjkl (clicks beside it).
+// ╭─────┬─────┬─────┬─────┬─────┬─────╮   ╭─────┬─────┬─────┬─────┬──────┬──────╮
+// │Boot │ F12 │ F7  │ F8  │ F9  │PrtSc│   │ PC  │ Mac │ TP  │BTclr│USB/BT│ Boot │
+// │     │ F11 │ F4  │ F5  │ F6  │     │   │ M←  │ M↓  │ M↑  │ M→  │LClick│RClick│
+// │     │ F10 │ F1  │ F2  │ F3  │     │   │Back │Scr↓ │Scr↑ │ Fwd │MClick│Reset │
+// ╰─────┴─────┴─────┼─────┼─────┼─────┤   ├─────┼─────┼─────┼─────┴──────┴──────╯
+//                   │     │     │ ▓▓▓ │   │ ▓▓▓ │     │     │
             bindings = <
-    &bootloader &kp F12  &kp F7  &kp F8  &kp F9  &kp PSCRN     &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2 &bt BT_CLR  &out OUT_TOG   &bootloader
-    &none       &kp F11  &kp F4  &kp F5  &kp F6  &none         &none        &tog NUM     &none        &none       &studio_unlock &sys_reset
-    &none       &kp F10  &kp F1  &kp F2  &kp F3  &none         &none      &none      &none   &none       &none          &none
-                    &none  &none  &none                       &none  &none  &trans
-            >;
-        };
-
-        mouse {
-            display-name = "Mouse";
-// Held by Tab. Move on hjkl, scroll above, back/forward below, clicks on right thumbs.
-            bindings = <
-    &none  &none     &none     &none      &none      &none       &msc SCRL_LEFT  &msc SCRL_DOWN  &msc SCRL_UP  &msc SCRL_RIGHT  &none  &none
-    &none  &kp LGUI  &kp LALT  &kp LCTRL  &kp LSHFT  &none       &mmv MOVE_LEFT  &mmv MOVE_DOWN  &mmv MOVE_UP  &mmv MOVE_RIGHT  &none  &none
-    &none  &none     &none     &none      &none      &none       &mkp MB4        &mkp MB5        &none         &none            &none  &none
-                    &none  &trans  &none                     &mkp LCLK  &mkp RCLK  &mkp MCLK
+    &bootloader &kp F12  &kp F7  &kp F8  &kp F9  &kp PSCRN     &bt BT_SEL 0    &bt BT_SEL 1    &bt BT_SEL 2  &bt BT_CLR      &out OUT_TOG  &bootloader
+    &none       &kp F11  &kp F4  &kp F5  &kp F6  &none         &mmv MOVE_LEFT  &mmv MOVE_DOWN  &mmv MOVE_UP  &mmv MOVE_RIGHT  &mkp LCLK     &mkp RCLK
+    &none       &kp F10  &kp F1  &kp F2  &kp F3  &none         &mkp MB4        &msc SCRL_DOWN  &msc SCRL_UP  &mkp MB5         &mkp MCLK     &sys_reset
+                    &none  &none  &trans                    &trans  &none  &none
             >;
         };
     };

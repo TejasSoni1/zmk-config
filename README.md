@@ -2,33 +2,42 @@
 
 ![keymap](keymap-drawer/corne.svg)
 
-QWERTY with home row mods, six working thumbs, a LaTeX-first symbol layer and a
-left-hand numpad. The picture above redraws itself on every push.
+Plain QWERTY (letters are only letters), one key per modifier, and five layers.
+Everything you need with the right hand on the mouse opens from the left thumb.
+The picture above redraws itself on every push.
 
-## Thumbs
+## Modifiers and thumbs
+
+Shift and Ctrl sit on the left pinky column, Esc above them.
 
 | Key | Tap | Hold |
 |---|---|---|
-| Left outer | Esc | MEDIA |
-| Left middle | Tab | MOUSE |
+| Left outer | Alt | Alt |
+| Left middle | Tab | NUM |
 | Left inner | Space | NAV |
 | Right inner | Enter | SYM |
-| Right middle | Bksp | NUM |
-| Right outer | Del | FUN |
+| Right middle | Bksp | Bksp (repeats) |
+| Right outer | Gui | Gui |
 
-Tap then hold quickly to auto-repeat (Bksp, Space).
+Layer thumbs only open a layer if you paused for 150 ms first, so fast typing
+never triggers one.
 
-## Home row mods
+## Layers
 
-`A S D F` = Gui Alt Ctrl Shift, mirrored on `J K L ;`. Use the mod on the
-**opposite** hand from the letter: Ctrl+C is hold `K`, tap `C`. Capital A is hold `J`, tap `A`.
-Same-hand combos and mid-word rolls always type letters, by design.
+- **NAV** (hold Space): arrows on both hands (WASD left, hjkl right), Home/End/PgUp/PgDn,
+  Undo/Cut/Copy/Paste/Redo on Z X C V B, media and volume under the right hand.
+- **SYM** (hold Enter): top row is Shift+1..0 in the usual spots; LaTeX/math on the left
+  home row, bracket pairs on the right.
+- **NUM** (hold Tab): numpad under the left hand, 0 on Space.
+- **FUN** (hold Space + Enter): F-keys, Bluetooth, emergency mouse keys, bootloader.
 
-## Machines (hold Del)
+**Locks:** the bottom-right key locks NAV (or NUM while holding Tab). The left outer
+thumb unlocks.
+
+## Machines (FUN)
 
 Top row on the right: **PC**, **Mac**, **ThinkPad**. Each one switches to its own
-Bluetooth profile (0, 1, 2). Modifiers are the same on every machine, so on a Mac
-Cmd is the Gui key (`A` / `;`).
+Bluetooth profile (0, 1, 2). On a Mac, Cmd is the Gui thumb.
 
 ## Flashing
 
