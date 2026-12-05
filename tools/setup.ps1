@@ -64,12 +64,19 @@ if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
 }
 $venv = Join-Path $env:LOCALAPPDATA "corne-cheatsheet\venv"
 if (-not (Test-Path "$venv\Scripts\pythonw.exe")) { uv venv --python 3.14 $venv }
-uv pip install --python "$venv\Scripts\python.exe" pywebview pynput pyyaml
+uv pip install --python "$venv\Scripts\python.exe" pywebview pynput pyyaml hidapi
 $sheet = Join-Path $repo "tools\cheatsheet.pyw"
 $ws = New-Object -ComObject WScript.Shell
 $lnk = $ws.CreateShortcut((Join-Path ([Environment]::GetFolderPath("Startup")) "Corne cheatsheet.lnk"))
 $lnk.TargetPath = "$venv\Scripts\pythonw.exe"; $lnk.Arguments = "`"$sheet`""; $lnk.WorkingDirectory = $repo; $lnk.Save()
 Start-Process "$venv\Scripts\pythonw.exe" "`"$sheet`"" -WorkingDirectory $repo
 Write-Host "Cheatsheet running: hold Esc on the Corne. It starts with Windows from now on."
+
+# Clock sync: sends the PC's time to the keyboard's screens (raw HID, USB or Bluetooth), same venv
+$clock = Join-Path $repo "tools\clock_sync.pyw"
+$lnk = $ws.CreateShortcut((Join-Path ([Environment]::GetFolderPath("Startup")) "Corne clock sync.lnk"))
+$lnk.TargetPath = "$venv\Scripts\pythonw.exe"; $lnk.Arguments = "`"$clock`""; $lnk.WorkingDirectory = $repo; $lnk.Save()
+Start-Process "$venv\Scripts\pythonw.exe" "`"$clock`"" -WorkingDirectory $repo
+Write-Host "Clock sync running. It starts with Windows from now on."
 
 gh repo view --web

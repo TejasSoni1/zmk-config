@@ -58,8 +58,9 @@ press, lifts both when you let go and rests after 1.5 s.
 **Right (peripheral)**: link to the left half (a blinking inverted `LOST` bar when it drops),
 its battery, Luna the dog (sits when idle, walks / runs while you type with the right hand,
 barks when Enter is tapped, sneaks while Enter is held, hops on the first key after a pause),
-the number of right-hand key presses since power-on and a 24 h clock (`--:--` until the time
-is known).
+the number of right-hand key presses since power-on and a 24 h clock. The clock shows `--:--`
+until the PC has sent the time ([clock sync](#clock-sync-windows)); after that it keeps
+running on its own, also while the PC is off, until the keyboard restarts.
 
 **Idle:** after 30 s without typing both screens freeze on a sleep scene (cat resting,
 Luna with z's, no animation), 2 minutes later they switch off. Any key wakes them.
@@ -79,6 +80,40 @@ The last one compiles the firmware's drawing code on the PC and checks it agains
 previews pixel for pixel. Bongo cat and Luna art and the 16 px Pixel Operator font come from
 [zmk-nice-oled](https://github.com/mctechnology17/zmk-nice-oled) (MIT, see
 `tools/screens/vendor_nice_oled/LICENSE`).
+
+## Clock sync (Windows)
+
+`tools/clock_sync.pyw` sends this PC's time to the keyboard: when the keyboard shows up
+(USB or Bluetooth), then once a minute, and after the PC wakes up. The left half passes it
+on to the right half's screen. It runs in the background from a Startup shortcut, in the
+same venv as the cheatsheet, and logs to `%LOCALAPPDATA%\corne-cheatsheet\clock_sync.log`.
+
+Install (once, from this folder in PowerShell):
+
+```powershell
+$venv = "$env:LOCALAPPDATA\corne-cheatsheet\venv"
+uv pip install --python "$venv\Scripts\python.exe" hidapi
+$ws = New-Object -ComObject WScript.Shell
+$lnk = $ws.CreateShortcut("$([Environment]::GetFolderPath('Startup'))\Corne clock sync.lnk")
+$lnk.TargetPath = "$venv\Scripts\pythonw.exe"; $lnk.Arguments = "`"$PWD\tools\clock_sync.pyw`""
+$lnk.WorkingDirectory = "$PWD"; $lnk.Save()
+Start-Process "$venv\Scripts\pythonw.exe" "`"$PWD\tools\clock_sync.pyw`""
+```
+
+(`setup.ps1` does the same on a fresh machine.) Check it:
+`& "$env:LOCALAPPDATA\corne-cheatsheet\venv\Scripts\python.exe" tools\clock_sync.pyw --list`
+lists the keyboard's HID interfaces and whether the clock interface (usage page FF60) is
+there; `--once` sends the time once.
+
+How it gets there: the firmware adds a vendor raw HID interface (usage page 0xFF60, 32-byte
+reports) on the left half, over USB and as a second HID service over Bluetooth. The message
+is `'T'`, version `1`, seconds since local midnight (uint32, little endian), weekday
+(0 = Monday). The left half relays it to the right half with the `cs_clock` behavior.
+
+**Bluetooth after flashing this for the first time:** the new HID service changes what
+the keyboard advertises over Bluetooth. If a computer can't see the clock interface (or the
+keyboard misbehaves on it), remove the keyboard in that computer's Bluetooth settings and
+pair it again on its profile (PC / Mac / ThinkPad). That's needed once per computer at most.
 
 ## Machines (FUN)
 

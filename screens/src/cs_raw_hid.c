@@ -122,6 +122,7 @@ ZMK_SUBSCRIPTION(cs_raw_hid_periph, zmk_peripheral_battery_state_changed);
 #if IS_ENABLED(CONFIG_USB_DEVICE_HID)
 #include <zephyr/device.h>
 #include <zephyr/init.h>
+#include <zephyr/usb/usb_device.h>
 #include <zephyr/usb/class/usb_hid.h>
 
 #define REPORT_TYPE_MASK 0xff00
