@@ -44,7 +44,7 @@ layers:
   - Bksp
   - Gui
   Nav:
-  - {t: ▽, type: trans}
+  - {t: Esc, h: F23}
   - Home
   - ↑
   - End
@@ -87,7 +87,7 @@ layers:
   - Bksp
   - Del
   Sym:
-  - {t: ▽, type: trans}
+  - {t: Esc, h: F22}
   - \
   - ^
   - _
@@ -130,7 +130,7 @@ layers:
   - Bksp
   - Del
   Num:
-  - Tab
+  - {t: Tab, h: F21}
   - '*'
   - '7'
   - '8'
@@ -173,7 +173,7 @@ layers:
   - Bksp
   - {t: ▽, type: trans}
   Fun:
-  - Boot
+  - {t: Esc, h: F20}
   - F12
   - F7
   - F8
@@ -197,7 +197,7 @@ layers:
   - Mouse →
   - L click
   - R click
-  - ''
+  - Boot
   - F10
   - F1
   - F2
