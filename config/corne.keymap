@@ -11,6 +11,7 @@
  *   - NAV has arrows on both hands: WASD on the left, hjkl on the right.
  *   - Bottom-right key locks NAV (or NUM while holding Tab). Left outer thumb
  *     unlocks, so the right hand can stay on the mouse.
+ *   - SYM is grouped by meaning: one rule per row/column (see the layer comment).
  *   - FUN = hold Space + Enter together: F-keys, Bluetooth, emergency mouse.
  *
  * Position numbers
@@ -97,19 +98,20 @@
 
         sym {
             display-name = "Sym";
-// Held by Enter.
-// Top row = the Shift+1..0 symbols in their normal-keyboard spots. Below, grouped:
-// LaTeX/math on the left home row, bracket pairs on the right.
+// Held by Enter. Grouped by meaning, one rule per row/column:
+//   Left:  top = LaTeX (\ ^ _ $ %), home = math (+ - * / =), bottom = compare & misc.
+//   Right: inner column = logic (& | ~). Brackets: index opens, middle closes,
+//          [ ] top, ( ) home, { } bottom. Ring = quotes (` ' "), pinky = ? : ;
 // ╭─────┬─────┬─────┬─────┬─────┬─────╮   ╭─────┬─────┬─────┬─────┬─────┬─────╮
-// │  `  │  !  │  @  │  #  │  $  │  %  │   │  ^  │  &  │  *  │  (  │  )  │  ~  │
-// │Shift│  \  │  =  │  +  │  -  │  _  │   │  |  │  [  │  ]  │  {  │  }  │  "  │
-// │ Ctrl│  <  │  >  │  '  │  "  │  `  │   │  ?  │  :  │  ;  │     │     │     │
+// │ Esc │  \  │  ^  │  _  │  $  │  %  │   │  &  │  [  │  ]  │  `  │  ?  │     │
+// │Shift│  +  │  -  │  *  │  /  │  =  │   │  |  │  (  │  )  │  '  │  :  │     │
+// │ Ctrl│  <  │  >  │  !  │  @  │  #  │   │  ~  │  {  │  }  │  "  │  ;  │     │
 // ╰─────┴─────┴─────┼─────┼─────┼─────┤   ├─────┼─────┼─────┼─────┴─────┴─────╯
 //                   │ Alt │ Tab │ NAV │   │ ▓▓▓ │Bksp │ Del │
             bindings = <
-    &kp GRAVE  &kp EXCL  &kp AT     &kp HASH  &kp DLLR   &kp PRCNT     &kp CARET  &kp AMPS   &kp ASTRK  &kp LPAR   &kp RPAR  &kp TILDE
-    &trans     &kp BSLH  &kp EQUAL  &kp PLUS  &kp MINUS  &kp UNDER     &kp PIPE   &kp LBKT   &kp RBKT   &kp LBRC   &kp RBRC  &kp DQT
-    &trans     &kp LT    &kp GT     &kp SQT   &kp DQT    &kp GRAVE     &kp QMARK  &kp COLON  &kp SEMI   &none      &none     &none
+    &trans  &kp BSLH  &kp CARET  &kp UNDER  &kp DLLR  &kp PRCNT     &kp AMPS   &kp LBKT  &kp RBKT  &kp GRAVE  &kp QMARK  &none
+    &trans  &kp PLUS  &kp MINUS  &kp ASTRK  &kp FSLH  &kp EQUAL     &kp PIPE   &kp LPAR  &kp RPAR  &kp SQT    &kp COLON  &none
+    &trans  &kp LT    &kp GT     &kp EXCL   &kp AT    &kp HASH      &kp TILDE  &kp LBRC  &kp RBRC  &kp DQT    &kp SEMI   &none
                     &trans  &trans  &trans                    &trans  &kp BSPC  &kp DEL
             >;
         };

@@ -26,8 +26,10 @@ never triggers one.
 
 - **NAV** (hold Space): arrows on both hands (WASD left, hjkl right), Home/End/PgUp/PgDn,
   Undo/Cut/Copy/Paste/Redo on Z X C V B, media and volume under the right hand.
-- **SYM** (hold Enter): top row is Shift+1..0 in the usual spots; LaTeX/math on the left
-  home row, bracket pairs on the right.
+- **SYM** (hold Enter): grouped by meaning. Left: LaTeX `\ ^ _ $ %` on top, math
+  `+ - * / =` on home, `< > ! @ #` below. Right: logic `& | ~` on the inner column;
+  brackets open under the index and close under the middle finger (`[ ]` top, `( )` home,
+  `{ }` bottom); quotes `` ` ' " `` on the ring finger; `? : ;` on the pinky.
 - **NUM** (hold Tab): numpad under the left hand, 0 on Space.
 - **FUN** (hold Space + Enter): F-keys, Bluetooth, emergency mouse keys, bootloader.
 
